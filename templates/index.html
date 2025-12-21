@@ -14,10 +14,17 @@
     {% block styles %}{% endblock %}
     
     <script src="{% static 'js/functions.js' %}" crossorigin="anonymous"></script>
-
     <title>{% block title %}{% endblock %}</title>
 </head>
 <body>
+    <div id="progressScreen">
+        <div id="progressContainer">
+            <progress id="progressBar" value="0" max="100" aria-label="Loading..."></progress>
+            <div id="progressText" aria-live="polite">0%</div>
+        </div>
+    </div>
+
+    <script src="{% static 'js/progressBar.js' %}" ></script>
     <header>
         <nav>
             <div class="nav-left">
