@@ -6,7 +6,18 @@
 {% load static %}
 {% block styles %}<link rel="stylesheet" href="{% static 'css/homePageStyles.css' %}">{% endblock %}
 
+
+{% block progress %}
+<div id="progressScreen">
+    <div id="progressContainer">
+        <progress id="progressBar" value="0" max="100" aria-label="Loading..."></progress>
+        <div id="progressText" aria-live="polite">0%</div>
+    </div>
+</div>
+{% endblock %}
+
 {% block main %}
+
 <div class="backgroundImage">
     <a class="discoverBtn" href="/catalog">Discover our new deals</a>
 </div>
@@ -56,3 +67,5 @@
     </section>
 </div>
 {% endblock %}
+
+{% block script %}<script src="{% static 'js/progressBar.js' %}"></script> {% endblock %}

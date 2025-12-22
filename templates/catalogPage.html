@@ -7,6 +7,16 @@
 
 {% block title %}Catalog{% endblock %}
 
+{% block progress %}
+<div id="progressScreen">
+    <div id="progressContainer">
+        <progress id="progressBar" value="0" max="100" aria-label="Loading..."></progress>
+        <div id="progressText" aria-live="polite">0%</div>
+    </div>
+</div>
+{% endblock %}
+
+
 {% block main %}
 {% csrf_token %}
 <input type="hidden" id="csrf_token" value="{{ csrf_token }}">
@@ -92,6 +102,9 @@
     {% endfor %}
   </div>
 </section>
+
+{% block script %}<script src="{% static 'js/progressBar.js' %}"></script> {% endblock %}
+
 
 <script>
   (function () {

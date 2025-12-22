@@ -180,6 +180,39 @@ img {
     background-color: #333333;
 }
 
+#progressScreen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    z-index: 10;
+}
+
+#progressContainer {
+    position: relative;
+    height: 60px;
+    width: 40%;
+    border-radius: 30px;
+}
+
+#progressBar {
+    height: 100%;
+    width: 100%;
+}
+
+#progressText {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: black;
+}
+
+
+
 /*--------------------------------------------------------- MOBILE VIEW */
 @media screen and (max-width: 600px) {
   .nav-center {display: none;}
@@ -201,39 +234,4 @@ img {
   }
 }
 
-#progressScreen {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: fixed;
-    inset: 0;
-    background: rgba(255, 255, 255, 0.2);
-    backdrop-filter: blur(10px);
-    z-index: 10;
-}
 
-#progressContainer {
-    position: relative;
-    height: 60px;
-    width: 40%;
-    border-radius: 30px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-}
-
-#progressBar {
-    height: 100%;
-    width: 100%;
-}
-
-#progressBar::-webkit-progress-value {
-    background: linear-gradient(135deg, #ee0979 0%, #ff6a00 100%);
-}
-
-#progressText {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    color: #000;
-
-}

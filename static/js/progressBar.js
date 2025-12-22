@@ -4,7 +4,7 @@ let duration = 5000;
 document.addEventListener("DOMContentLoaded", function () {
     const progressBar = document.getElementById("progressBar");
     const progressContainer = document.getElementById("progressScreen");
-    // const progressText = document.getElementById("progressText");
+    const progressText = document.getElementById("progressText");
 
 
     function calculateProgress(timestamp) {
