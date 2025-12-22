@@ -180,6 +180,24 @@ img {
     background-color: #333333;
 }
 
+/* ------------------------------------------- star rating styles */
+.rating-div {
+    display: flex;
+    flex-direction: row;
+    gap: 1rem;
+    align-items: center;
+}
+
+.star-div * {
+    color: orange;
+    /* black outline to improve visibility */
+    text-shadow:
+       -1px -1px 0 #000,
+        1px -1px 0 #000,
+       -1px  1px 0 #000,
+        1px  1px 0 #000;
+}
+
 #progressScreen {
     display: flex;
     align-items: center;

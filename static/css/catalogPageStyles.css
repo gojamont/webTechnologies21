@@ -19,6 +19,7 @@ main {
     height: 100%;
     transition: box-shadow 0.25s ease-in;
     align-items: center;
+    gap: 1em;
     
     /* ADDED: Use flexbox to stack content vertically */
     display: flex;
@@ -30,7 +31,7 @@ main {
     box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
 }
 
-.ProductCard * {
+.ProductCard > * {
     width: 100%;
 }
 
@@ -45,6 +46,7 @@ main {
 
 .ProductCard h2 {
     text-align: center;
+    margin: 0;
 }
 
 /* * ADDED: This is the main fix. 

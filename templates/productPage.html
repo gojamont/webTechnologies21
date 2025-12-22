@@ -9,33 +9,107 @@
 {% csrf_token %}
 <input type="hidden" id="csrf_token" value="{{ csrf_token }}">
 
-<div>
+<div class="imageDiv">
     <img class="ProductImage" src="{{ product.image_url|default:'#' }}" alt="{{ product.name }}">
 </div>
 <div class="detailsDiv">
     <h1 class="productTitle">{{ product.name }}</h1>
-    <strong><p class="productPrice">${{ product.price }}</p></strong>
-    
-    <button class="button add-to-cart-btn" 
-            data-id="{{ product.id }}"
-            data-title="{{ product.name }}"
-            data-price="{{ product.price }}"
-            data-img="{{ product.image_url|default:'#' }}">
-        Add to Cart
-    </button>
-    
+
+    {% if product.average_rating > 0 %} 
+    <div class="rating-div">
+        <div class="star-div">
+        {% for i in product.stars %}
+            <span class="star">
+            {% if i == 's' %}
+                <i class="fa-solid fa-star"></i>
+            {% elif i == 'h' %}
+                <i class="fa-regular fa-star-half-stroke"></i>
+            {% else %}
+                <i class="fa-regular fa-star"></i>
+            {% endif %}
+            </span>
+        {% endfor %}
+        </div>
+        <span class="product-rating">{{ product.average_rating }}</span>
+        <span>({{ product.review_count }} Reviews)</span>
+    </div>
+    {% endif %}
+
+    <div class="grey-div">
+        <p class="productPrice">${{ product.price }}</p>
+        <button class="button add-to-cart-btn" 
+                data-id="{{ product.id }}"
+                data-title="{{ product.name }}"
+                data-price="{{ product.price }}"
+                data-img="{{ product.image_url|default:'#' }}">
+            Add to Cart
+        </button>
+    </div>
+
     <p class="productDescription">{{ product.description }}</p>
-    
+
+    <hr>
+
+    <div class="reviews-div">
+        <h2>{{product.review_count}} Reviews</h2>
+
+        <div class="review-form-div">
+            {% if request.user.is_authenticated %}
+            <form id="review_form">
+                {% csrf_token %}
+                <label for="review_rating">Rate:</label>
+                <input type="hidden" name="review_rating" id="rating_field">
+                <div class="star-div">
+                    <span class="form-star"><i class="fa-regular fa-star"></i></span>
+                    <span class="form-star"><i class="fa-regular fa-star"></i></span>
+                    <span class="form-star"><i class="fa-regular fa-star"></i></span>
+                    <span class="form-star"><i class="fa-regular fa-star"></i></span>
+                    <span class="form-star"><i class="fa-regular fa-star"></i></span>
+                </div>
+                <label for="review_text">Write a comment (Optional):</label>
+                <textarea name="review_text" maxlength="280"></textarea>
+                <span class="error-message"></span>
+                <input type="submit" class="button" value="Submit Review">
+            </form>
+            {% else %}
+            <p><a href="{% url 'login' %}">Log in</a> to write a review.</p>
+            {% endif %}
+        </div>
+
+        {% for review in reviews %}
+        <div class="review-div">
+            <div class="review-header">
+                <i class="fa-solid fa-user" id="user"></i>
+                <span>{{ review.user.username }}</span>
+            </div>
+            <div class="rating-div">
+                <div class="star-div">
+                {% for i in review.stars %}
+                    <span class="star">
+                    {% if i == 's' %}
+                        <i class="fa-solid fa-star"></i>
+                    {% else %}
+                        <i class="fa-regular fa-star"></i>
+                    {% endif %}
+                    </span>
+                {% endfor %}
+                </div>
+            </div>
+            <span class="review-date">{{ review.created_at }}</span>
+            <p class="review-text">{{ review.text }}</p>
+        </div>
+        {% empty %}
+        <p>No reviews yet.</p>
+        {% endfor %}
+    </div>
+</div>
 {% if request.user.is_authenticated and request.user.is_staff %}
-    <a href="{% url 'edit_product' product.id %}"
-   style="display:inline-block; margin-top:0.5em; padding:0.3em 0.7em;
-          background:#1976d2; color:white; border-radius:4px; text-decoration:none;">
-    Edit
+<a class="button editProductBtn" href="{% url 'edit_product' product.id %}">
+Edit
 </a>
 {% endif %}
 
-</div>
-
+<script src="{% static 'js/ratingForm.js' %}"></script>
 <script>
     document.addEventListener("DOMContentLoaded", function () {
         const btn = document.querySelector(".add-to-cart-btn");
