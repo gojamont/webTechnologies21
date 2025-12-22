@@ -33,4 +33,5 @@ urlpatterns = [
     path('register', views.register, name="register"),
     path('cart', views.cartPage, name="cart"),
     path('api/cart/add', views.add_to_cart_api, name='api_add_to_cart'),
+    path('product/<int:product_id>/review/', views.submit_review, name='submit_review'),
 ]

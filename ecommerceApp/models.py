@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
+from django.db.models import Avg
 
 # prob we'll need some categories but they're optional
 class Category(models.Model):
@@ -20,6 +21,34 @@ class Product(models.Model):
     image_url = models.URLField(blank=True, null=True) # link to product image
     created_at = models.DateTimeField(auto_now_add=True) # automatically set
     updated_at = models.DateTimeField(auto_now=True) # same
+
+    def average_rating(self):
+        return round(self.reviews.aggregate(Avg('rating', default=0))['rating__avg'], 1)
+
+    def review_count(self):
+        return self.reviews.count()
+
+    def stars(self):
+        rating=self.average_rating()
+        if rating == 0:
+            return # no ratings yet
+        max_stars=5
+
+        full = int(rating)
+        decimal = rating - full
+
+        if decimal >= 0.75:
+            # round up to full star
+            full += 1
+            half = 0
+        elif decimal >= 0.25:
+            # round up to half star
+            half = 1
+        else:
+            half = 0
+
+        empty = max_stars - full - half
+        return full * "s" + half * "h" + empty * "r" # solid, half, regular, so it can be easily processed in template
 
     # for a pleasant shell display of objects    
     def __str__(self):
@@ -58,3 +87,22 @@ class OrderItem(models.Model):
 
     def __str__(self):
         return f"{self.quantity} x {self.product.name}"
+
+# Review model
+class Review(models.Model):
+    product = models.ForeignKey(Product, related_name='reviews', on_delete=models.CASCADE)
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    rating = models.PositiveIntegerField()
+    text = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def stars(self):
+        max_stars=5
+
+        full = int(self.rating)
+
+        empty = max_stars - full
+        return full * "s" + empty * "r" # solid, regular, so it can be easily processed in template
+
+    def __str__(self):
+        return f"Review by {self.user.username} for {self.product.name}"

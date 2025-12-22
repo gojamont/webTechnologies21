@@ -82,6 +82,27 @@
         <h2 class="productTitle">{{ product.name }}</h2>
       </a>
 
+      {% if product.average_rating > 0 %} 
+      <div class="rating-div">
+        <div class="star-div">
+        {% for i in product.stars %}
+          <span class="star">
+          {% if i == 's' %}
+            <i class="fa-solid fa-star"></i>
+          {% elif i == 'h' %}
+            <i class="fa-regular fa-star-half-stroke"></i>
+          {% else %}
+            <i class="fa-regular fa-star"></i>
+          {% endif %}
+          </span>
+        {% endfor %}
+        </div>
+
+        <span class="product-rating">{{ product.average_rating }}</span> 
+        <span>({{ product.review_count }})</span>
+      </div>
+      {% endif %}
+      
       <div class="priceAndButtonDiv">
         <span class="productPrice">${{ product.price }}</span>
         <button class="button add-to-cart-btn">Add to Cart</button>

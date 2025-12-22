@@ -1,5 +1,5 @@
 from django.shortcuts import render,redirect, get_object_or_404
-from .models import Product, User, Category, Order, OrderItem
+from .models import Product, User, Category, Order, OrderItem, Review
 from django.contrib.auth import authenticate, login, logout
 from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required, user_passes_test
@@ -100,8 +100,10 @@ def catalogPage(request):
     return render(request, "catalogPage.html", {'products': products})
 
 def productPage(request, productId):
-    product = Product.objects.get(id=productId)
-    return render(request, "productPage.html", {'product': product})
+    product = get_object_or_404(Product, id=productId)
+    reviews = product.reviews.all().order_by('-created_at')
+
+    return render(request, "productPage.html", {'product': product, 'reviews': reviews})
 
 @user_passes_test(is_admin, login_url="login")
 def editProductPage(request, productId):
@@ -169,6 +171,38 @@ def edit_product(request, product_id):
         "product": product,
         "categories": categories,
     })
+
+@login_required(login_url="login")
+@require_POST
+def submit_review(request, product_id):
+    product = get_object_or_404(Product, id=product_id)
+
+    try:
+        data = json.loads(request.body)
+        try:
+            rating = int(data.get("reviewRating"))
+        except (ValueError, TypeError):
+            return JsonResponse({'success': False, 'message': 'Invalid rating value'}, status=400)
+        text = data.get("reviewText")
+        
+        print("PARSED DATA:", rating, text)
+
+        if not (1 <= rating <= 5):
+            return JsonResponse({'success': False, 'message': 'Rating value outside of 1-5 range'+str(text)}, status=400)
+        
+        if len(text) > 280:
+            return JsonResponse({'success': False, 'message': 'Review must be 280 characters or less'}, status=400)
+        
+        Review.objects.create(
+            product=product,
+            user=request.user,
+            rating=rating,
+            text=text
+        )
+
+        return JsonResponse({'success':True, 'message':'Review sumbitted succesfully'}, status=201)
+    except Exception as e:
+        return JsonResponse({'success': False, 'message': str(e)}, status=400)
 
 @user_passes_test(is_admin, login_url="login")
 def delete_product(request, product_id):

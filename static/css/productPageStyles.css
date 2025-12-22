@@ -1,14 +1,27 @@
 main {
     display: flex;
-    max-height: 100vh;
+    overflow: visible;
 }
 
-main div, form div {
+main > div, main > form > div {
     width: 50%;
     padding: 1em;
     margin: 1em;
     box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
     border-radius: var(--button-border-radius);
+}
+
+.detailsDiv {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+}
+
+.imageDiv {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    align-content: center;
 }
 
 img {
@@ -26,4 +39,53 @@ form .detailsDiv {
     flex-direction: column;
     gap: 1em;
     padding: 1em;
+}
+
+.editProductBtn {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    margin: 1em;
+    background: blue;
+}
+
+.grey-div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: rgba(217, 217, 217, 0.48);
+    border-radius: var(--button-border-radius);
+    padding: 1em;
+}
+
+.reviews-div {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+}
+
+.review-form-div {
+    display: flex;
+    flex-direction: column;
+    gap: .5em;
+    background-color: rgba(217, 217, 217, 0.48);
+    border-radius: var(--button-border-radius);
+    padding: 1em;
+}
+
+.error-message {
+    color: red;
+}
+
+.review-date {
+    font-size: 0.8em;
+    color: gray;
+}
+
+hr {
+    width: 100%;
+}
+
+.form-star {
+    cursor: pointer;
 }
