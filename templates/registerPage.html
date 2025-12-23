@@ -6,11 +6,12 @@
 {% block styles %}<link rel="stylesheet" href="{% static 'css/registerPageStyles.css' %}">{% endblock %}
 
 {% block main %}
-        <form action="/register" class="registerForm" method="post" onsubmit="registerUser(event)">
+        <form action="/register/" class="registerForm" method="post" onsubmit="registerUser(event)" novalidate>
             {% csrf_token %}
             <h1>Register</h1>
 
-            <div class="error-message" style="font-size: 0.8rem; color: red; display: none;"></div>
+            <div class="error-message"></div>
+
 
             <div class="userInputField">
                 <input type="text" placeholder="First Name" autocomplete="off" name="first_name">

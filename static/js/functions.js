@@ -8,54 +8,99 @@ function saveCart(cart) {
     localStorage.setItem("cart", JSON.stringify(cart));
 }
 
-
 // function for registering the user
 function registerUser(e) {
     e.preventDefault();
 
-    const data_form = e.target;
-    const username = data_form.username.value;
-    const password = data_form.password.value;
-    const first_name = data_form.first_name.value;
-    const last_name = data_form.last_name.value;
-    const email = data_form.email.value;
+    const form = e.target;
 
-    const csrfToken = data_form.querySelector('[name=csrfmiddlewaretoken]').value;
-    
-    const error_message = document.querySelector('.error-message');
+    const username = form.username.value.trim();
+    const password = form.password.value.trim();
+    const first_name = form.first_name.value.trim();
+    const last_name = form.last_name.value.trim();
+    const email = form.email.value.trim();
 
-    error_message.textContent = '';
-    error_message.style.display = 'none';
+    const csrfToken = form.querySelector('[name=csrfmiddlewaretoken]').value;
+    const errorBox = document.querySelector('.error-message');
 
-    const data = {
-        username: username, 
-        password: password, 
-        first_name: first_name,
-        last_name: last_name, 
-        email: email
+
+    const clearError = () => {
+        if (!errorBox) return;
+        errorBox.textContent = '';
+        errorBox.classList.remove('show');
+    };
+
+    const showError = (msg) => {
+        if (!errorBox) {
+            alert(msg);
+            return;
+        }
+        errorBox.textContent = msg;
+        errorBox.classList.remove('show'); 
+        void errorBox.offsetWidth;
+        errorBox.classList.add('show');
+    };
+
+    clearError();
+
+
+    if (!username || !password || !first_name || !last_name || !email) {
+        showError("All fields are required.");
+        return;
     }
 
-    fetch('/register', {
-        method: 'POST',
-        headers: {
-            'Content-type': 'application/json', 
-            'X-CSRFToken' : csrfToken
-        },
-        body: JSON.stringify(data)
-    })
-        .then(response => response.json())
-        .then(data => {
+    if (username.length < 3) {
+        showError("Username must be at least 3 characters.");
+        return;
+    }
 
-            // showing alert when user is registered successfully
-            if (data.success) {
-                window.location.href = '/login';
-            }
-            else {
-                error_message.textContent = data.message;
-                error_message.style.display = 'block';
-            }
+    if (password.length < 6) {
+        showError("Password must be at least 6 characters.");
+        return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+        showError("Please enter a valid email address.");
+        return;
+    }
+
+    const payload = {
+        username: username,
+        password: password,
+        first_name: first_name,
+        last_name: last_name,
+        email: email
+    };
+
+    fetch('/register/', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken
+        },
+        body: JSON.stringify(payload)
     })
-    .catch(error => console.error('Error', error));
+    .then(res => res.text())
+    .then(text => {
+        let data;
+        try {
+            data = JSON.parse(text);
+        } catch {
+            showError("Server returned invalid response.");
+            return;
+        }
+
+        if (data.success) {
+            window.location.href = '/login';
+        } else {
+            showError(data.message || "Registration failed.");
+        }
+    })
+    .catch(() => {
+        showError("Server error. Please try again.");
+    });
 }
 
 // function for logging in the user
@@ -63,46 +108,65 @@ function loginUser(e) {
     e.preventDefault();
 
     const form = e.target;
-    const username = form.username.value;
-    const password = form.password.value;
+    const username = form.username.value.trim();
+    const password = form.password.value.trim();
 
     const csrfToken = form.querySelector('[name=csrfmiddlewaretoken]').value;
-    const error_message = document.querySelector('.error-message');
-
-    error_message.textContent = '';
-    error_message.style.display = 'none';
+    const errorBox = document.querySelector('.error-message');
 
 
-    const user_data = {
-        username: username, 
-        password: password
+    errorBox.textContent = "";
+    errorBox.classList.remove("show");
+
+
+    if (!username || !password) {
+        errorBox.textContent = 'Username and password are required.';
+        errorBox.style.display = 'block';
+        errorBox.textContent = msg;
+        errorBox.classList.remove("show");   
+        void errorBox.offsetWidth;           
+        errorBox.classList.add("show");     
+
+        return;
     }
 
     fetch('/login', {
         method: 'POST',
+        credentials: 'same-origin',
         headers: {
-            'Content-type': 'application/json', 
-            'X-CSRFToken' : csrfToken
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken
         },
-        body: JSON.stringify(user_data)
+        body: JSON.stringify({
+            username: username,
+            password: password
+        })
     })
         .then(response => response.json())
-        .then(user_data => {
+        .then(data => {
+            console.log('LOGIN RESPONSE:', data);
 
-            // showing alert when user is registered successfully
-            if (user_data.success) {
-                window.location.href = '/';
+            if (data.success) {
+                
+                window.location.href = '/catalog';
+            } else {
+         
+                errorBox.textContent = data.message || 'Invalid username or password.';
+                errorBox.style.display = 'block';
+
+
             }
-            else {
-                error_message.textContent = data.message;
-                error_message.style.display = 'block';
-            }
-    })
-    .catch(error => console.error('Error', error));
+        })
+        .catch(error => {
+            console.error('LOGIN ERROR:', error);
+            errorBox.textContent = 'Server error. Please try again.';
+            errorBox.style.display = 'block';
+        });
+}
 
- }
 
-document.addEventListener("DOMContentLoaded", function(){})
+
+document.addEventListener("DOMContentLoaded", function () { })
 
 // event listener for the sort by price button in catalogue.html
 document.addEventListener("DOMContentLoaded", function () {
@@ -141,7 +205,7 @@ document.addEventListener("DOMContentLoaded", function () {
     cross.addEventListener("click", hideMenu);
 });
 
-function showMenu () {
+function showMenu() {
     let sideMenu = document.getElementById("side-menu");
     let overlay = document.getElementById("overlay");
 
@@ -149,7 +213,7 @@ function showMenu () {
     overlay.classList.remove("hidden");
 }
 
-function hideMenu () {
+function hideMenu() {
     let sideMenu = document.getElementById("side-menu");
     let overlay = document.getElementById("overlay");
 

@@ -42,3 +42,45 @@ height: 52px;
     background-color: #FFFFFF;
     flex: 0.6;
 }
+
+
+.error-message {
+    display: none;
+    margin: 1rem 0;
+    padding: 0.8rem 1rem;
+    border-radius: 8px;
+
+    background: #ffe5e5;
+    color: #b00020;
+
+    font-size: 0.85rem;
+    font-weight: 500;
+
+    border: 1px solid #ffb3b3;
+
+    box-shadow: 0 4px 10px rgba(176, 0, 32, 0.15);
+
+    animation: fadeIn 0.25s ease-out, shake 0.35s ease-in-out;
+}
+
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+@keyframes shake {
+    0% { transform: translateX(0); }
+    20% { transform: translateX(-4px); }
+    40% { transform: translateX(4px); }
+    60% { transform: translateX(-3px); }
+    80% { transform: translateX(3px); }
+    100% { transform: translateX(0); }
+}
